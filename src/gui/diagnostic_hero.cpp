@@ -24,7 +24,7 @@ DiagnosticHero::DiagnosticHero(QWidget* parent) : QFrame(parent) {
 
     // 2. Explanation / Plain English
     m_explanationLabel = new QLabel(this);
-    m_explanationLabel->setStyleSheet("font-size: 12px; color: #9E9E9E; line-height: 1.4;");
+    m_explanationLabel->setStyleSheet("font-size: 12px; color: #9E9E9E;");
     m_explanationLabel->setWordWrap(true);
     mainLayout->addWidget(m_explanationLabel);
 

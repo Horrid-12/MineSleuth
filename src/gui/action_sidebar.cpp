@@ -126,7 +126,15 @@ void ActionSidebar::setAnalysis(const AnalysisResult& result, const QString& cur
             m_currentModId = QString::fromStdString(modAttr.ownerPackage);
         }
 
-        if (modAttr.isPlatform()) {
+        if (modAttr.modId.empty() && !modAttr.ownerPackage.empty()) {
+            // A package-only lead is useful evidence, but it is not a mod we can
+            // name, link, or tell the player to remove.
+            m_currentModId.clear();
+            m_modNameLabel->setText("Unidentified mod");
+            m_modVersionLabel->setText("Not in the mod list");
+            m_searchModrinthButton->setEnabled(false);
+            m_viewWikiButton->setEnabled(false);
+        } else if (modAttr.isPlatform()) {
             QString name = QString::fromStdString(modAttr.modName.empty() ? modAttr.modId : modAttr.modName);
             m_modNameLabel->setText(name);
             QString ver = QString::fromStdString(modAttr.modVersion);

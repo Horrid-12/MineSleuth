@@ -34,6 +34,7 @@ if(MINGW)
 endif()
 
 if(WIN32)
-    # Hide the background console window on release builds
-    # set_target_properties(minesleuth_gui PROPERTIES WIN32_EXECUTABLE TRUE)
+    # Launch as a GUI app so Windows does not open a console window behind the
+    # main window. The GUI never writes to stdout/stderr.
+    set_target_properties(minesleuth_gui PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()

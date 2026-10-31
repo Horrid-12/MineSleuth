@@ -44,10 +44,14 @@ All notable changes to this project will be documented in this file. This file w
   stack frame packages, and classes named in exception messages, and append a
   rule-aware fix step for that specific mod.
 - Plain-language Summary cards in the desktop UI: technical exception titles are
-  rewritten as short headlines, severity badges, a honest explanation, and a
-  concrete next step. Raw exception text and evidence remain available as
-  tooltips and in the Full Stack Trace tab.
-- GoogleTest suite (85 tests) with log and crash report fixtures under `tests/`.
+  rewritten as short headlines, severity badges, an honest explanation, and a
+  concrete next step. Unknown errors now explain that no known cause was found
+  and suggest a mod-removal strategy instead of mentioning stack frames or
+  libraries. Common rules (out of memory, missing dependency, version mismatch,
+  duplicate mods, startup failures, and mixin conflicts) also get everyday-word
+  explanations. Raw exception text and evidence remain available as tooltips
+  and in the Full Stack Trace tab.
+- GoogleTest suite (87 tests) with log and crash report fixtures under `tests/`.
 
 ### Changed
 - Project builds as a `minesleuth_core` static library plus the `minesleuth`

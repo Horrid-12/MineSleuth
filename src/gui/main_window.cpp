@@ -353,7 +353,7 @@ void MainWindow::populateSummaryTab(const AnalysisResult& result) {
         fLayout->addLayout(header);
 
         auto* desc = new QLabel(QString::fromStdString(summary.detail), frame);
-        desc->setStyleSheet("color: #B8B8B8; font-size: 12px; line-height: 1.4;");
+        desc->setStyleSheet("color: #B8B8B8; font-size: 12px;");
         desc->setWordWrap(true);
         fLayout->addWidget(desc);
 

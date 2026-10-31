@@ -101,8 +101,26 @@ ActionSidebar::ActionSidebar(QWidget* parent) : QFrame(parent) {
 void ActionSidebar::setAnalysis(const AnalysisResult& result, const QString& currentFilePath) {
     m_currentFilePath = currentFilePath;
 
-    if (!result.diagnostics.empty() && result.diagnostics.front().mod.identified) {
-        const auto& modAttr = result.diagnostics.front().mod;
+    // The game's own crash description is context, so prefer a diagnostic that
+    // actually names a mod when choosing what the sidebar should act on.
+    const Diagnostic* lead = nullptr;
+    for (const Diagnostic& diagnostic : result.diagnostics) {
+        if (diagnostic.mod.identified && diagnostic.ruleId != "crash-report-description") {
+            lead = &diagnostic;
+            break;
+        }
+    }
+    if (lead == nullptr) {
+        for (const Diagnostic& diagnostic : result.diagnostics) {
+            if (diagnostic.mod.identified) {
+                lead = &diagnostic;
+                break;
+            }
+        }
+    }
+
+    if (lead != nullptr) {
+        const auto& modAttr = lead->mod;
         m_currentModId = QString::fromStdString(modAttr.modId);
         if (m_currentModId.isEmpty()) {
             m_currentModId = QString::fromStdString(modAttr.ownerPackage);
@@ -116,7 +134,8 @@ void ActionSidebar::setAnalysis(const AnalysisResult& result, const QString& cur
             m_searchModrinthButton->setEnabled(false);
             m_viewWikiButton->setEnabled(false);
         } else {
-            m_modNameLabel->setText(m_currentModId);
+            m_modNameLabel->setText(QString::fromStdString(
+                modAttr.modName.empty() ? modAttr.modId : modAttr.modName));
             bool foundVersion = false;
             if (result.crashReport.has_value()) {
                 for (const auto& mod : result.crashReport->mods) {

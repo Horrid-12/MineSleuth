@@ -21,6 +21,7 @@ add_executable(minesleuth_tests
     error_grouper_test.cpp
     rules_test.cpp
     mod_attribution_test.cpp
+    diagnostic_summary_test.cpp
 )
 
 target_link_libraries(minesleuth_tests PRIVATE minesleuth_core GTest::gtest_main)

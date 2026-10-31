@@ -16,9 +16,31 @@
 #include <QToolBar>
 #include <QVBoxLayout>
 
+#include <vector>
+
+#include "models/diagnostic_summary.h"
+
 namespace minesleuth::gui {
 
 namespace {
+
+QString severityStyle(Severity severity) {
+    switch (severity) {
+        case Severity::Critical:
+            return "background-color: #5A2020; color: #FF9B9B;";
+        case Severity::Error:
+            return "background-color: #4A2A1E; color: #FFB38A;";
+        case Severity::Warning:
+            return "background-color: #4A4020; color: #FFD98A;";
+        case Severity::Info:
+            return "background-color: #1E344A; color: #9CCBF5;";
+    }
+    return "background-color: #333333; color: #D4D4D4;";
+}
+
+QString tooltipText(const std::string& text) {
+    return QString::fromStdString(text).toHtmlEscaped().replace("\n", "<br>");
+}
 
 QString formatStackTrace(const StackTrace& trace) {
     if (!trace.rawText.empty()) {
@@ -263,29 +285,88 @@ void MainWindow::populateSummaryTab(const AnalysisResult& result) {
     if (!layout) return;
 
     if (result.diagnostics.empty() && result.groups.empty()) {
-        auto* label = new QLabel("No issues found in this log session.", m_summaryWidget);
-        label->setStyleSheet("color: #9E9E9E; font-size: 13px;");
-        layout->addWidget(label);
+        auto* title = new QLabel("No problems found", m_summaryWidget);
+        title->setStyleSheet("font-weight: 600; color: #FFFFFF; font-size: 13px;");
+        layout->addWidget(title);
+
+        auto* desc = new QLabel(
+            "MineSleuth scanned this log and did not find any errors, warnings, or crashes.",
+            m_summaryWidget);
+        desc->setStyleSheet("color: #9E9E9E; font-size: 12px;");
+        desc->setWordWrap(true);
+        layout->addWidget(desc);
         layout->addStretch();
         return;
     }
 
+    auto* intro = new QLabel(
+        "Start with the first card. Each one explains what happened and what to try next.",
+        m_summaryWidget);
+    intro->setStyleSheet("color: #8A8A8A; font-size: 11px; margin-bottom: 2px;");
+    intro->setWordWrap(true);
+    layout->addWidget(intro);
+
+    // The crash-report description is context, not a diagnosis, so show it after
+    // the errors the user can act on.
+    std::vector<const Diagnostic*> ordered;
+    ordered.reserve(result.diagnostics.size());
+    for (const Diagnostic& diag : result.diagnostics) {
+        if (diag.ruleId != "crash-report-description") {
+            ordered.push_back(&diag);
+        }
+    }
+    for (const Diagnostic& diag : result.diagnostics) {
+        if (diag.ruleId == "crash-report-description") {
+            ordered.push_back(&diag);
+        }
+    }
+
     // List Diagnostics
-    for (const auto& diag : result.diagnostics) {
+    for (const Diagnostic* entry : ordered) {
+        const Diagnostic& diag = *entry;
+        const DiagnosticSummary summary = summarizeDiagnostic(diag, &result.modRegistry);
+
         auto* frame = new QFrame(m_summaryWidget);
-        frame->setStyleSheet("background-color: #202020; border: 1px solid #333333; border-radius: 2px; padding: 8px; margin-bottom: 4px;");
+        frame->setStyleSheet(
+            "background-color: #202020; border: 1px solid #333333; border-radius: 4px;");
+        frame->setToolTip(tooltipText(summary.technical));
+
         auto* fLayout = new QVBoxLayout(frame);
-        fLayout->setSpacing(4);
+        fLayout->setContentsMargins(14, 12, 14, 12);
+        fLayout->setSpacing(6);
 
-        auto* title = new QLabel(QString::fromStdString(diag.title), frame);
-        title->setStyleSheet("font-weight: 600; color: #FFFFFF; font-size: 12px;");
+        auto* header = new QHBoxLayout();
+        header->setSpacing(8);
+
+        auto* badge = new QLabel(QString::fromStdString(toString(diag.severity)), frame);
+        badge->setStyleSheet(
+            "font-size: 9px; font-weight: 700; border-radius: 3px; padding: 3px 7px;" +
+            severityStyle(diag.severity));
+        badge->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+        header->addWidget(badge);
+
+        auto* title = new QLabel(QString::fromStdString(summary.headline), frame);
+        title->setStyleSheet("font-weight: 600; color: #FFFFFF; font-size: 13px;");
         title->setWordWrap(true);
-        fLayout->addWidget(title);
+        title->setToolTip(tooltipText(summary.technical));
+        header->addWidget(title, 1);
+        fLayout->addLayout(header);
 
-        auto* desc = new QLabel(QString::fromStdString(diag.explanation), frame);
-        desc->setStyleSheet("color: #9E9E9E; font-size: 11px;");
+        auto* desc = new QLabel(QString::fromStdString(summary.detail), frame);
+        desc->setStyleSheet("color: #B8B8B8; font-size: 12px; line-height: 1.4;");
         desc->setWordWrap(true);
         fLayout->addWidget(desc);
+
+        if (!summary.action.empty()) {
+            auto* action = new QLabel(
+                QString("<span style='color:#7FB3E3; font-weight:600;'>Try this:</span> %1")
+                    .arg(QString::fromStdString(summary.action).toHtmlEscaped()),
+                frame);
+            action->setTextFormat(Qt::RichText);
+            action->setStyleSheet("color: #D4D4D4; font-size: 12px;");
+            action->setWordWrap(true);
+            fLayout->addWidget(action);
+        }
 
         layout->addWidget(frame);
     }

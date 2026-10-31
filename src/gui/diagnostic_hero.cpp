@@ -5,6 +5,8 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 
+#include "models/diagnostic_summary.h"
+
 namespace minesleuth::gui {
 
 DiagnosticHero::DiagnosticHero(QWidget* parent) : QFrame(parent) {
@@ -70,47 +72,35 @@ DiagnosticHero::DiagnosticHero(QWidget* parent) : QFrame(parent) {
 void DiagnosticHero::setAnalysis(const AnalysisResult& result) {
     if (result.diagnostics.empty()) {
         m_headlineLabel->setText("No Critical Errors or Crashes Detected");
-        m_explanationLabel->setText("The log file was analyzed across 21 known diagnostic rules. All routines executed normally.");
+        m_explanationLabel->setText(
+            "MineSleuth did not find any errors, warnings, or crashes in this log.");
         m_fixBox->hide();
         m_copyFixButton->hide();
         m_openConfigButton->hide();
         return;
     }
 
-    const auto& topDiag = result.diagnostics.front();
-
-    // Direct Headline
-    if (topDiag.mod.identified && !topDiag.mod.modId.empty()) {
-        if (topDiag.mod.isPlatform()) {
-            if (topDiag.ruleId == "class-not-found") {
-                QString ver = QString::fromStdString(topDiag.mod.modVersion);
-                m_headlineLabel->setText("Mod Incompatibility with Minecraft" + (ver.isEmpty() ? "" : " " + ver));
-            } else if (topDiag.ruleId == "minecraft-version-mismatch") {
-                m_headlineLabel->setText("Minecraft Version Mismatch");
-            } else {
-                QString name = QString::fromStdString(topDiag.mod.modName.empty() ? topDiag.mod.modId : topDiag.mod.modName);
-                m_headlineLabel->setText("Platform Issue: " + name);
+    // Prefer a diagnostic the player can act on; the game's own crash
+    // description is context and is shown last in the Summary tab.
+    const Diagnostic& topDiag = [&result]() -> const Diagnostic& {
+        for (const Diagnostic& diag : result.diagnostics) {
+            if (diag.ruleId != "crash-report-description") {
+                return diag;
             }
-        } else {
-            QString name = QString::fromStdString(topDiag.mod.modName.empty() ? topDiag.mod.modId : topDiag.mod.modName);
-            m_headlineLabel->setText(name + " caused an error or crash");
         }
-    } else {
-        m_headlineLabel->setText(QString::fromStdString(topDiag.title));
-    }
+        return result.diagnostics.front();
+    }();
+    const DiagnosticSummary summary = summarizeDiagnostic(topDiag, &result.modRegistry);
 
-    // Explanation
-    QString explanation = QString::fromStdString(topDiag.explanation);
-    if (!topDiag.evidence.empty()) {
-        explanation += " Evidence: " + QString::fromStdString(topDiag.evidence);
-    }
-    m_explanationLabel->setText(explanation);
+    const QString technical =
+        QString::fromStdString(summary.technical).toHtmlEscaped().replace("\n", "<br>");
+    m_headlineLabel->setText(QString::fromStdString(summary.headline));
+    m_headlineLabel->setToolTip(technical);
+    m_explanationLabel->setText(QString::fromStdString(summary.detail));
+    m_explanationLabel->setToolTip(technical);
 
     // Fix / Suggestion
-    std::string fix = topDiag.mod.actionStep(topDiag.ruleId);
-    if (fix.empty() && !topDiag.suggestions.empty()) {
-        fix = topDiag.suggestions.front();
-    }
+    std::string fix = summary.action;
 
     if (!fix.empty()) {
         m_currentFixText = QString::fromStdString(fix);

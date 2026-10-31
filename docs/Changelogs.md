@@ -43,7 +43,11 @@ All notable changes to this project will be documented in this file. This file w
   behind the error from crash report mod lists, mod ids written in messages,
   stack frame packages, and classes named in exception messages, and append a
   rule-aware fix step for that specific mod.
-- GoogleTest suite (79 tests) with log and crash report fixtures under `tests/`.
+- Plain-language Summary cards in the desktop UI: technical exception titles are
+  rewritten as short headlines, severity badges, a honest explanation, and a
+  concrete next step. Raw exception text and evidence remain available as
+  tooltips and in the Full Stack Trace tab.
+- GoogleTest suite (85 tests) with log and crash report fixtures under `tests/`.
 
 ### Changed
 - Project builds as a `minesleuth_core` static library plus the `minesleuth`

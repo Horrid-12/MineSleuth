@@ -61,6 +61,7 @@ Delivered:
 - Created `ActionSidebar` (`src/gui/action_sidebar.h`/`.cpp`) providing quick access to `Open Mods Folder`, `Copy Crash Report`, `Upload to mclo.gs`, and `Search on Modrinth` with pure vector SVGs and zero emojis.
 - Created `LogModel` (`src/gui/log_model.h`/`.cpp`) high-performance table model with `QSortFilterProxyModel` for real-time search and severity color-coding.
 - Bundled `style.qss` custom Qt style sheet with the approved `#1E1E1E` canvas, `#242424` panels, and `#2675BF` Prism Blue accents.
+- Summary cards render a presentation-only `DiagnosticSummary` (headline, plain-English detail, next step, technical tooltip) instead of raw exception titles. Unrecognized errors and game-written crash descriptions get honest, non-technical wording, and the hero card uses the same summary.
 - Configured conditional CMake GUI target `minesleuth_gui` leaving core engine and test suite fully decoupled.
 
 ## Phase 4: Advanced features (Not Started)

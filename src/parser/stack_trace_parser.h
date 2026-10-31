@@ -21,15 +21,19 @@ public:
 // Accumulates one exception block while source lines are scanned line by line.
 // seedRoot() starts a block from an existing log message; accept() extends the
 // active block and reports whether the line belonged to it.
-// Invariant: LogEntry::message followed by StackTrace::rawText reproduces the
-// source block, so seedRoot() only appends the header to rawText when that
-// header text is not already the entry's message.
+// Invariant: for unprefixed logs, LogEntry::message followed by
+// StackTrace::rawText reproduces the source block, so seedRoot() only appends
+// the header to rawText when that header text is not already the entry's
+// message. Prefixed continuation lines keep their full source text in rawText.
 class StackTraceBuilder {
 public:
     void reset();
     void seedRoot(std::string_view headerLine, std::size_t lineNumber,
                   bool includeHeaderInRawText);
-    bool accept(std::string_view line, std::size_t lineNumber);
+    // rawLine lets a caller preserve the original source line when it carries a
+    // log prefix that was stripped before parsing the frame or header.
+    bool accept(std::string_view line, std::size_t lineNumber,
+                std::string_view rawLine = {});
 
     bool active() const { return !segments_.empty(); }
     std::size_t startLine() const { return startLine_; }

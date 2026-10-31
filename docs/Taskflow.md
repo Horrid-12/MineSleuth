@@ -42,6 +42,10 @@ Delivered:
   Platform checks cover Fabric, Quilt, Forge, NeoForge, Bukkit/Spigot/Paper,
   BungeeCord, Velocity, and JPMS, so loader internals are never reported as
   removable mods.
+- `StackTraceBuilder::accept()` takes an optional raw source line, so prefixed
+  loggers that stamp every stack-trace line still merge frames, `Caused by:`,
+  `Suppressed:`, and omission lines into one exception while preserving the
+  original text for display.
 - CLI shows the summary box, crash report context, grouped errors, and diagnostics.
 
 ## Phase 3: Desktop interface (Completed)

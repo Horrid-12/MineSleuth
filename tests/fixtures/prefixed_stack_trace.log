@@ -1,0 +1,10 @@
+[14:32:10] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.16.0
+[14:32:12] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: java.lang.NoSuchMethodError: net.minecraft.class_1937 net.minecraft.class_1439.method_37908(...)
+[14:32:12] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: 	at knot//net.minecraft.class_1439.method_37908(class_1439.java:123)
+[14:32:12] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: 	at knot//net.minecraft.class_1937.method_12345(class_1937.java:456)
+[14:32:12] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: 	... 3 more
+[14:32:12] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: Caused by: java.lang.RuntimeException: boom
+[14:32:12] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: 	at java.base/java.lang.Thread.run(Thread.java:1583)
+[14:32:13] [main/ERROR]: java.lang.IllegalStateException: second failure
+[14:32:13] [main/ERROR]: 	at net.minecraft.server.MinecraftServer.run(MinecraftServer.java:100)
+[14:32:14] [main/ERROR]: Duplicate mod id: examplemod

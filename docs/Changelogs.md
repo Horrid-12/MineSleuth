@@ -43,7 +43,7 @@ All notable changes to this project will be documented in this file. This file w
   behind the error from crash report mod lists, mod ids written in messages,
   stack frame packages, and classes named in exception messages, and append a
   rule-aware fix step for that specific mod.
-- GoogleTest suite (77 tests) with log and crash report fixtures under `tests/`.
+- GoogleTest suite (79 tests) with log and crash report fixtures under `tests/`.
 
 ### Changed
 - Project builds as a `minesleuth_core` static library plus the `minesleuth`
@@ -58,3 +58,7 @@ All notable changes to this project will be documented in this file. This file w
   the stack trace parser and mod attribution. Platform packages for Fabric,
   Quilt, Forge, NeoForge, Bukkit/Spigot/Paper, BungeeCord, Velocity, and JPMS are
   recognized, so loader internals are never reported as removable mods.
+- Timestamped loggers that prefix every stack-trace line no longer split a single
+  exception into separate errors. Frame, `Caused by:`, `Suppressed:`, and
+  `... N more` lines are merged into the active trace while their original
+  prefixed text is preserved for display.

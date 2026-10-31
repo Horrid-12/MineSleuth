@@ -261,6 +261,18 @@ TEST(RulesNameModsTest, ModulePrefixedPlatformFrameDoesNotBlameLoader) {
     EXPECT_FALSE(anySuggestionNames(*diagnostic, "quilt_loader"));
 }
 
+TEST(RulesNameModsTest, TimestampedFabricLogDoesNotBlameKnot) {
+    const AnalysisResult result =
+        LogAnalyzer().analyzeFile(fixturePath("prefixed_stack_trace.log"));
+    ASSERT_TRUE(result.ok) << result.error;
+
+    const Diagnostic* diagnostic = findRule(result.diagnostics, "class-not-found");
+    ASSERT_NE(diagnostic, nullptr);
+    EXPECT_FALSE(diagnostic->mod.identified);
+    EXPECT_TRUE(diagnostic->mod.modId.empty());
+    EXPECT_FALSE(anySuggestionNames(*diagnostic, "knot"));
+}
+
 TEST(RulesNameModsTest, MissingDependencyNamesTheDependency) {
     const std::vector<Diagnostic> diagnostics =
         LogAnalyzer().analyzeEntries({makeEntry(LogLevel::ERROR, "Missing dependency: jei")})

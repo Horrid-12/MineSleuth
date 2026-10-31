@@ -346,13 +346,16 @@ void StackTraceBuilder::seedRoot(std::string_view headerLine, std::size_t lineNu
     endLine_ = lineNumber;
 }
 
-bool StackTraceBuilder::accept(std::string_view line, std::size_t lineNumber) {
+bool StackTraceBuilder::accept(std::string_view line, std::size_t lineNumber,
+                               std::string_view rawLine) {
+    const std::string_view sourceLine = rawLine.empty() ? line : rawLine;
+
     TraceSegment parsed;
     if (StackTraceParser::parseExceptionHeader(line, parsed)) {
         if (parsed.kind == TraceSegmentKind::Root) {
             return false;
         }
-        appendSegment(std::move(parsed), strings::trimView(line), lineNumber);
+        appendSegment(std::move(parsed), sourceLine, lineNumber);
         return true;
     }
 
@@ -363,13 +366,13 @@ bool StackTraceBuilder::accept(std::string_view line, std::size_t lineNumber) {
     int omitted = 0;
     if (StackTraceParser::parseOmission(line, omitted)) {
         segments_.back().omittedFrames += omitted;
-        appendRaw(line, lineNumber);
+        appendRaw(sourceLine, lineNumber);
         return true;
     }
 
     if (StackTraceParser::looksLikeFrame(line)) {
         segments_.back().frames.push_back(StackTraceParser::parseFrame(line));
-        appendRaw(line, lineNumber);
+        appendRaw(sourceLine, lineNumber);
         return true;
     }
 

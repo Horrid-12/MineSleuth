@@ -52,9 +52,44 @@ TEST(LogParserTest, ParsesFabricLogWithStackTrace) {
     EXPECT_EQ(stats.stack_traces, 1u);
 }
 
+TEST(LogParserTest, ParsesTimestampedStackContinuations) {
+    LogParser parser;
+    ASSERT_TRUE(parser.parseFile(fixturePath("prefixed_stack_trace.log")));
+
+    const std::vector<LogEntry>& entries = parser.getEntries();
+    ASSERT_EQ(entries.size(), 4u);
+
+    ASSERT_TRUE(entries[1].trace.has_value());
+    const StackTrace& first = *entries[1].trace;
+    ASSERT_EQ(first.segments.size(), 2u);
+    EXPECT_EQ(first.rootExceptionClass(), "java.lang.NoSuchMethodError");
+    ASSERT_EQ(first.segments[0].frames.size(), 2u);
+    EXPECT_EQ(first.segments[0].frames[0].signature(),
+              "net.minecraft.class_1439.method_37908");
+    EXPECT_EQ(first.segments[0].omittedFrames, 3);
+    EXPECT_EQ(first.segments[1].kind, TraceSegmentKind::Cause);
+    EXPECT_TRUE(first.containsException("java.lang.RuntimeException"));
+    EXPECT_NE(first.rawText.find("[14:32:12] [Render thread/ERROR]"), std::string::npos);
+
+    ASSERT_TRUE(entries[2].trace.has_value());
+    const StackTrace& second = *entries[2].trace;
+    EXPECT_EQ(second.rootExceptionClass(), "java.lang.IllegalStateException");
+    ASSERT_EQ(second.segments.size(), 1u);
+    EXPECT_EQ(second.segments[0].frames.size(), 1u);
+
+    EXPECT_EQ(entries[3].message, "Duplicate mod id: examplemod");
+    EXPECT_FALSE(entries[3].trace.has_value());
+
+    const LogStatistics& stats = parser.getStatistics();
+    EXPECT_EQ(stats.total_entries, 4u);
+    EXPECT_EQ(stats.errors, 3u);
+    EXPECT_EQ(stats.stack_traces, 2u);
+}
+
 TEST(LogParserTest, PreservesEverySourceLine) {
     const char* fixtures[] = {"fabric_modpack.log", "forge_unrecognized.log",
-                              "suppressed_trace.log", "malformed.log"};
+                              "suppressed_trace.log", "malformed.log",
+                              "prefixed_stack_trace.log"};
     for (const char* name : fixtures) {
         SCOPED_TRACE(name);
         const std::vector<std::string> source = readLines(fixturePath(name));

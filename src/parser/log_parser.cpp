@@ -103,9 +103,16 @@ bool LogParser::parseFile(const std::filesystem::path& file_path) {
 
         LogEntry parsed;
         if (tryParseLine(line, parsed)) {
+            parsed.line_number = lineNumber;
+            // Some loggers prefix every stack-trace line, so the frame arrives as
+            // a normal log entry. Extend the active trace instead of treating it
+            // as a separate error.
+            if (builder.active() &&
+                builder.accept(parsed.message, lineNumber, parsed.raw_line)) {
+                continue;
+            }
             finishTrace();
             pushCurrent();
-            parsed.line_number = lineNumber;
             if (StackTraceParser::looksLikeExceptionHeader(parsed.message)) {
                 builder.seedRoot(parsed.message, lineNumber, false);
             }

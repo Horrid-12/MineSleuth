@@ -40,21 +40,24 @@
 - Ships a GoogleTest suite (87 tests) with log and crash report fixtures.
 
 ### Desktop Interface
-- A responsive Qt 6 graphical dashboard with a Monotonic Prism Launcher Inspired UI.
-- Implement drag-and-drop log imports and searchable log views.
-- Add detailed diagnostic inspection panels and interactive statistic charts.
+- A Qt 6 dashboard with a monotone, Prism Launcher-inspired dark theme.
+- Drag-and-drop log imports, searchable raw-log views, and per-diagnostic inspection panels.
+- Tabs for Summary, Full Stack Trace, Raw Log, and Installed Mods; counts appear in the status bar.
 - Summary cards translate technical exception titles into plain-language explanations, a severity badge, and a concrete next step.
 
 ## Roadmap
 
 ### Phase 4: Advanced Features
-- Live log monitoring and file watching.
-- Advanced Mod Dependency graphs and conflict visualization.
+- Live log monitoring, file watching, and session comparison.
+- Interactive statistics charts.
+- Advanced mod dependency graphs and conflict visualization.
 - Export detailed diagnostic HTML/JSON reports.
 
 ## Architecture
 
-MineSleuth uses a modular architecture, strictly separating the core C++20 parsing engine from the future Qt 6 GUI framework.
+MineSleuth is a pipeline: `LogAnalyzer` detects the input format, parses the log or crash report, extracts and groups errors, runs the rule engine, and attaches mod attribution. The resulting `AnalysisResult` is rendered by either the CLI or the Qt 6 GUI. The core library (`minesleuth_core`) is Qt-free; only `src/gui/` depends on Qt.
+
+The CLI and tests build without Qt. The GUI target is built only when Qt 6 Widgets is found; on Windows, `run-gui.bat` launches it from `build\src\gui`.
 
 
 ## Get Started
@@ -65,7 +68,7 @@ MineSleuth uses a modular architecture, strictly separating the core C++20 parsi
 <summary>Windows (PowerShell)</summary>
 
 ```powershell
-git clone https://github.com/yourusername/MineSleuth.git
+git clone https://github.com/Horrid-12/MineSleuth.git
 cd MineSleuth
 cmake -B build -S .
 cmake --build build
@@ -77,7 +80,7 @@ cmake --build build
 <summary>Linux / macOS</summary>
 
 ```sh
-git clone https://github.com/yourusername/MineSleuth.git
+git clone https://github.com/Horrid-12/MineSleuth.git
 cd MineSleuth
 cmake -B build -S .
 cmake --build build

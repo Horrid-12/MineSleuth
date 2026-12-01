@@ -51,7 +51,7 @@ Delivered:
 ## Phase 3: Desktop interface (Completed)
 - [x] Build a custom Qt dashboard.
 - [x] Add drag-and-drop log imports.
-- [x] Create searchable log views and statistics charts.
+- [x] Create searchable log views and diagnostic/mod tables.
 - [x] Add a detailed error inspection panel.
 
 Delivered:
@@ -63,9 +63,15 @@ Delivered:
 - Bundled `style.qss` custom Qt style sheet with the approved `#1E1E1E` canvas, `#242424` panels, and `#2675BF` Prism Blue accents.
 - Summary cards render a presentation-only `DiagnosticSummary` (headline, plain-English detail, next step, technical tooltip) instead of raw exception titles. Unrecognized errors and game-written crash descriptions get honest, non-technical wording, including mod-bisection steps for unknown crashes and debug-field stripping for crash notes. Common rules (memory, dependencies, version conflicts, duplicate mods, startup, mixins, Java) use everyday-word copy, and the hero card uses the same summary.
 - Configured conditional CMake GUI target `minesleuth_gui` leaving core engine and test suite fully decoupled.
+- Statistics are reported as counts in the status bar; interactive charts remain planned for Phase 4.
 
 ## Phase 4: Advanced features (Not Started)
-- [ ] Live log monitoring.
-- [ ] Compare logs from different sessions.
-- [ ] Recognize common mod loader and mod-specific errors.
-- [ ] Export detailed diagnostic reports.
+- [ ] Live log monitoring, file watching, and session comparison.
+- [ ] Interactive statistics charts.
+- [ ] Advanced mod dependency graphs and conflict visualization.
+- [ ] Export detailed diagnostic HTML/JSON reports.
+
+## Documentation consistency pass (2026-12-01)
+- Reconciled Phase 3/4 task lists with implemented features and the README roadmap.
+- Removed stale claims about interactive charts, the "future" GUI, and placeholder clone URLs.
+- Clarified that JSON export is planned only; no JSON library is used.

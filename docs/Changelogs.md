@@ -43,6 +43,8 @@ All notable changes to this project will be documented in this file. This file w
   behind the error from crash report mod lists, mod ids written in messages,
   stack frame packages, and classes named in exception messages, and append a
   rule-aware fix step for that specific mod.
+- Qt 6 desktop GUI with drag-and-drop import, searchable raw-log table, diagnostic
+  summary cards, and an action sidebar.
 - Plain-language Summary cards in the desktop UI: technical exception titles are
   rewritten as short headlines, severity badges, an honest explanation, and a
   concrete next step. Unknown errors now explain that no known cause was found
@@ -55,7 +57,7 @@ All notable changes to this project will be documented in this file. This file w
 
 ### Changed
 - Project builds as a `minesleuth_core` static library plus the `minesleuth`
-  CLI executable, so the future Qt GUI can reuse the engine.
+  CLI executable, so the Qt GUI can reuse the engine.
 - Stack frame parsing accepts Spigot/Bukkit metadata suffixes such as
   `~[minecraft_server.jar:...]` and `[?:1.8.0_144]`, so server stack traces
   reach the diagnostic rules instead of being dropped.

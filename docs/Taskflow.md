@@ -71,6 +71,19 @@ Delivered:
 - [ ] Advanced mod dependency graphs and conflict visualization.
 - [ ] Export detailed diagnostic HTML/JSON reports.
 
+## Known issues
+
+- [ ] **Summary cards render collapsed on first load (2026-12-12, GUI).** After
+  opening a log or crash report, the Summary tab cards show as thin lines with
+  unreadable text instead of headline/detail/action. Minimizing and restoring
+  the window forces a relayout and the cards render correctly; resizing alone
+  does not reliably fix it. Suspect area: word-wrapped `QLabel`s in
+  `MainWindow::populateSummaryTab()` (`src/gui/main_window.cpp`, title/detail/
+  action labels with `setWordWrap(true)`) sized before the tab is shown or laid
+  out, with no `updateGeometry()`/`adjustSize()` afterwards. Found while
+  capturing README screenshots (see `docs/screenshots/`); shots use the
+  minimize/restore workaround. No automated GUI test covers this.
+
 ## Documentation consistency pass (2026-12-01)
 - Reconciled Phase 3/4 task lists with implemented features and the README roadmap.
 - Removed stale claims about interactive charts, the "future" GUI, and placeholder clone URLs.

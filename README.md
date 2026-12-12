@@ -16,6 +16,7 @@
   <a href="#current-features">Current Features</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#architecture">Architecture</a> ·
+  <a href="#preview">Preview</a> ·
   <a href="#get-started">Get Started</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#tech-stack">Tech Stack</a>
@@ -58,6 +59,36 @@
 MineSleuth is a pipeline: `LogAnalyzer` detects the input format, parses the log or crash report, extracts and groups errors, runs the rule engine, and attaches mod attribution. The resulting `AnalysisResult` is rendered by either the CLI or the Qt 6 GUI. The core library (`minesleuth_core`) is Qt-free; only `src/gui/` depends on Qt.
 
 The CLI and tests build without Qt. The GUI target is built only when Qt 6 Widgets is found; on Windows, `run-gui.bat` launches it from `build\src\gui`.
+
+## Preview
+
+Screenshots use the fixtures in `tests/fixtures/`. Click any image for full size.
+
+### Log analysis
+
+| Log summary cards | Raw log table |
+|---|---|
+| <a href="docs/screenshots/minesleuth-06-log-summary.png"><img src="docs/screenshots/minesleuth-06-log-summary.png" height="260" alt="Summary tab for fabric_modpack.log: hero diagnosis and six plain-language diagnostic cards with severity badges"></a> | <a href="docs/screenshots/minesleuth-05-log-rawlog.png"><img src="docs/screenshots/minesleuth-05-log-rawlog.png" height="260" alt="Raw Log tab for fabric_modpack.log: line, time, level, thread and message columns color-coded by level"></a> |
+
+| Search filtering | Full stack trace |
+|---|---|
+| <a href="docs/screenshots/minesleuth-07-log-search.png"><img src="docs/screenshots/minesleuth-07-log-search.png" height="260" alt="Raw Log filtered by the search text 'texture', showing only matching resource-load errors"></a> | <a href="docs/screenshots/minesleuth-08-log-stacktrace.png"><img src="docs/screenshots/minesleuth-08-log-stacktrace.png" height="260" alt="Full Stack Trace tab for a log exception with a Caused by chain, plus status bar counts"></a> |
+
+### Crash reports
+
+| Crash report summary | Installed mods |
+|---|---|
+| <a href="docs/screenshots/minesleuth-01-crashreport-summary.png"><img src="docs/screenshots/minesleuth-01-crashreport-summary.png" height="260" alt="Summary tab for crash_report_fabric.txt: identified culprit mod Cool Util and per-diagnostic cards"></a> | <a href="docs/screenshots/minesleuth-04-crashreport-mods.png"><img src="docs/screenshots/minesleuth-04-crashreport-mods.png" height="260" alt="Installed Mods tab listing examplemod, coolutil and fabricloader from the crash report"></a> |
+
+| Crash stack trace | Out-of-memory crash |
+|---|---|
+| <a href="docs/screenshots/minesleuth-12-crashreport-stacktrace.png"><img src="docs/screenshots/minesleuth-12-crashreport-stacktrace.png" height="260" alt="Full Stack Trace tab for the Fabric crash report"></a> | <a href="docs/screenshots/minesleuth-11-crashreport-oom-summary.png"><img src="docs/screenshots/minesleuth-11-crashreport-oom-summary.png" height="260" alt="Summary tab for crash_report_oom.txt: CRITICAL entity-crash and out-of-memory cards, no mod blamed"></a> |
+
+### Start and export
+
+| Empty state | Export dialog |
+|---|---|
+| <a href="docs/screenshots/minesleuth-00-empty.png"><img src="docs/screenshots/minesleuth-00-empty.png" height="260" alt="Empty start state prompting to drop a log file"></a> | <a href="docs/screenshots/minesleuth-09-export-dialog.png"><img src="docs/screenshots/minesleuth-09-export-dialog.png" height="260" alt="Export save dialog defaulting to minesleuth-report.txt Text Report"></a> |
 
 
 ## Get Started
